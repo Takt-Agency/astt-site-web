@@ -154,6 +154,37 @@ function Documents({ dossier, permissions, onDepose }) {
   )
 }
 
+/**
+ * Facturation par période : livré → au listing en cours de la société ; ASTT émet le listing (N° LST) puis, si besoin,
+ * la facture (N° FAC) à partir du listing. Les anciens dossiers peuvent avoir une facture par dossier (N° seul).
+ */
+function Facturation({ f }) {
+  const info = (texte) => (
+    <p className="flex gap-2.5 px-6 py-5 text-sm text-ink/55">
+      <FontAwesomeIcon icon={faCircleInfo} className="mt-0.5 text-navy/40" />
+      {texte}
+    </p>
+  )
+  if (!f) return info('Après la livraison, le dossier est repris dans le listing de votre société pour la période.')
+  if (f.etat === 'en_cours') return info('Livré : le dossier figure dans le listing en cours de votre société. Il sera consultable dans « Factures & listings » dès l’émission du listing par ASTT.')
+  const lien = (texte) =>
+    f.listing ? (
+      <Link to={`/espace-client/factures/${f.listing}`} className="text-orange hover:text-orange-600">
+        {texte}
+      </Link>
+    ) : (
+      texte
+    )
+  return (
+    <dl className="divide-y divide-slate-100 px-5 py-2 sm:px-6">
+      {f.numeroListing && <InfoRow label="Listing">{lien(f.numeroListing)}</InfoRow>}
+      <InfoRow label="Facture">{f.numeroFacture ? (f.numeroListing ? lien(f.numeroFacture) : f.numeroFacture) : <span className="text-ink/50">Pas de facture établie pour ce listing</span>}</InfoRow>
+      <InfoRow label="Montant du dossier">{f.montant !== null && tnd(f.montant)}</InfoRow>
+      <InfoRow label="Règlement">{REGLEMENT_LABELS[f.statutReglement]}</InfoRow>
+    </dl>
+  )
+}
+
 export default function DossierDetail() {
   const { id } = useParams()
   const { data, error, loading, recharger } = useApi(() => api.get(`/dossiers/${id}`), [id])
@@ -284,6 +315,7 @@ export default function DossierDetail() {
                 <InfoRow label="Bureau de douane">{d.douane.bureau}</InfoRow>
                 <InfoRow label="Régime">{d.douane.regime}</InfoRow>
                 <InfoRow label="Arrivée marchandise">{d.douane.dateArrivee && dateFr(d.douane.dateArrivee)}</InfoRow>
+                <InfoRow label="Prise en charge en douane">{d.douane.priseEnCharge && dateHeureFr(d.douane.priseEnCharge)}</InfoRow>
                 <InfoRow label="Mainlevée">{d.douane.dateMainlevee && dateFr(d.douane.dateMainlevee)}</InfoRow>
                 {d.dae && (
                   <InfoRow label="DAE">
@@ -298,10 +330,12 @@ export default function DossierDetail() {
 
             <Card>
               <CardHeader titre="Livraison" icon={faTruckFast} />
-              {d.livraison.destination || d.livraison.datePrevue || d.livraison.dateLivraison || d.livraison.receptionnaire ? (
+              {d.livraison.modeLabel || d.livraison.destination || d.livraison.datePrevue || d.livraison.priseEnCharge || d.livraison.dateLivraison || d.livraison.receptionnaire ? (
                 <dl className="divide-y divide-slate-100 px-5 py-2 sm:px-6">
+                  <InfoRow label="Mode">{d.livraison.modeLabel}</InfoRow>
                   <InfoRow label="Lieu de livraison">{d.livraison.destination}</InfoRow>
                   <InfoRow label="Livraison prévue">{d.livraison.datePrevue && dateFr(d.livraison.datePrevue)}</InfoRow>
+                  <InfoRow label="Prise en charge par le livreur">{d.livraison.priseEnCharge && dateHeureFr(d.livraison.priseEnCharge)}</InfoRow>
                   <InfoRow label="Livré le">{d.livraison.dateLivraison && dateHeureFr(d.livraison.dateLivraison)}</InfoRow>
                   <InfoRow label="Réceptionnaire">{d.livraison.receptionnaire}</InfoRow>
                 </dl>
@@ -334,26 +368,7 @@ export default function DossierDetail() {
 
             <Card>
               <CardHeader titre="Facturation" icon={faFileInvoiceDollar} />
-              {d.facturation ? (
-                <dl className="divide-y divide-slate-100 px-5 py-2 sm:px-6">
-                  <InfoRow label="Listing">
-                    {d.facturation.listing ? (
-                      <Link to={`/espace-client/factures/${d.facturation.listing}`} className="text-orange hover:text-orange-600">
-                        {d.facturation.numero}
-                      </Link>
-                    ) : (
-                      d.facturation.numero
-                    )}
-                  </InfoRow>
-                  <InfoRow label="Montant du dossier">{d.facturation.montant !== null && tnd(d.facturation.montant)}</InfoRow>
-                  <InfoRow label="Règlement">{REGLEMENT_LABELS[d.facturation.statutReglement]}</InfoRow>
-                </dl>
-              ) : (
-                <p className="flex gap-2.5 px-6 py-5 text-sm text-ink/55">
-                  <FontAwesomeIcon icon={faCircleInfo} className="mt-0.5 text-navy/40" />
-                  Le dossier sera repris dans votre listing mensuel après la livraison.
-                </p>
-              )}
+              <Facturation f={d.facturation} />
             </Card>
 
             <Card>

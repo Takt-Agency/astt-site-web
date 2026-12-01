@@ -100,7 +100,7 @@ export default function TableauDeBord() {
 
       <div className={cx('grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4', (compteurs.documentsAttendus || listings.enRetard || demandes.reponsesNonLues || stocksBas.length) && 'mt-6')}>
         <StatCard label="Dossiers en cours" valeur={compteurs.enCours} icon={faFolderOpen} to="/espace-client/dossiers?etat=en_cours" hint={`${compteurs.total} dossier${compteurs.total > 1 ? 's' : ''} au total`} />
-        <StatCard label="Livrés ce mois" valeur={compteurs.livresMois} icon={faTruckFast} ton="bg-emerald-50 text-emerald-700" to="/espace-client/dossiers?phase=livre" />
+        <StatCard label="Livrés ce mois" valeur={compteurs.livresMois} icon={faTruckFast} ton="bg-emerald-50 text-emerald-700" to="/espace-client/dossiers?etat=livres_mois" />
         <StatCard
           label="Reste à régler"
           valeur={tnd(listings.reste, { devise: false })}
@@ -204,8 +204,19 @@ export default function TableauDeBord() {
               </Link>
             }
           />
+          {compteurs.auListing > 0 && (
+            <Link to="/espace-client/dossiers?etat=au_listing" className="flex items-start gap-3 border-b border-slate-100 bg-mint/30 px-5 py-3.5 text-sm transition hover:bg-mint/50 sm:px-6">
+              <FontAwesomeIcon icon={faTruckFast} className="mt-0.5 text-navy/50" />
+              <span className="min-w-0 flex-1 text-navy/80">
+                <span className="font-semibold text-navy">
+                  {compteurs.auListing} dossier{compteurs.auListing > 1 ? 's' : ''} livré{compteurs.auListing > 1 ? 's' : ''}
+                </span>{' '}
+                {compteurs.auListing > 1 ? 'figurent' : 'figure'} dans votre listing en cours, consultable dès son émission par ASTT.
+              </span>
+            </Link>
+          )}
           {listings.derniers.length === 0 ? (
-            <p className="px-6 py-8 text-sm text-ink/50">Vos listings mensuels apparaîtront ici dès leur émission.</p>
+            <p className="px-6 py-8 text-sm text-ink/50">Vos listings (et leurs factures) apparaîtront ici dès leur émission.</p>
           ) : (
             <ul className="divide-y divide-slate-100">
               {listings.derniers.map((l) => (
@@ -214,7 +225,7 @@ export default function TableauDeBord() {
                     <span className="min-w-0">
                       <span className="block font-semibold capitalize text-navy">{l.libellePeriode}</span>
                       <span className="block text-xs text-ink/50">
-                        {l.numero} · échéance {dateFr(l.dateEcheance)}
+                        {l.numeroFacture ? `Facture ${l.numeroFacture}` : `Listing ${l.numero}`} · échéance {dateFr(l.dateEcheance)}
                       </span>
                     </span>
                     <span className="text-right">

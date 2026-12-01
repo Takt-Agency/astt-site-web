@@ -116,7 +116,7 @@ export default function Profil() {
                 </p>
                 <dl className="mt-1 divide-y divide-slate-50">
                   <InfoRow label="Code client">{s.code}</InfoRow>
-                  <InfoRow label="Matricule fiscal">{s.matriculeFiscal}</InfoRow>
+                  <InfoRow label="Code en douane">{s.matriculeFiscal}</InfoRow>
                   <InfoRow label="Adresse">{s.adresse}</InfoRow>
                   <InfoRow label="Téléphone">{s.telephone}</InfoRow>
                   <InfoRow label="Email">{s.email}</InfoRow>

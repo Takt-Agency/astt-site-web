@@ -8,7 +8,6 @@ import { useSession } from '../session'
 import { useApi } from '../useApi'
 import { Alerte, Button, Card, Field, FichiersInput, PageHeader, cx, inputClass } from '../components/ui'
 
-const OPERATIONS = ['Mise à la consommation', 'Admission temporaire', 'Transit', 'Entrepôt sous douane', 'Export définitif', 'Réexportation']
 const DOCUMENTS = ['Copie de la déclaration en douane', 'Quittance douanière', 'DAE', 'Décharge / preuve de livraison', 'Attestation', 'Autre document']
 
 /** Objet proposé selon le type et le dossier choisi (modifiable). */
@@ -28,7 +27,7 @@ function objetPropose(type, dossier) {
 
 export default function NouvelleDemande() {
   const navigate = useNavigate()
-  const { societes } = useSession()
+  const { societes, typesOperation } = useSession()
   const [params] = useSearchParams()
   const typeInitial = DEMANDE_TYPES.some((t) => t.key === params.get('type')) ? params.get('type') : ''
   const [type, setType] = useState(typeInitial)
@@ -145,7 +144,8 @@ export default function NouvelleDemande() {
                         <button
                           key={s.key}
                           type="button"
-                          onClick={() => setForm((f) => ({ ...f, sens: s.key }))}
+                          // Les types d'opération dépendent du sens : le choix précédent ne vaut plus
+                          onClick={() => setForm((f) => ({ ...f, sens: s.key, typeOperation: f.sens === s.key ? f.typeOperation : '' }))}
                           aria-pressed={form.sens === s.key}
                           className={cx(
                             'flex items-center justify-center gap-2.5 rounded-xl border px-4 py-3 text-sm font-semibold transition',
@@ -158,13 +158,15 @@ export default function NouvelleDemande() {
                       ))}
                     </div>
                   </div>
-                  <Field label="Type d’opération">
-                    <input list="operations" value={form.typeOperation} onChange={set('typeOperation')} maxLength={120} className={inputClass} placeholder="Ex. Mise à la consommation" />
-                    <datalist id="operations">
-                      {OPERATIONS.map((o) => (
-                        <option key={o} value={o} />
+                  <Field label="Type d’opération" hint={form.sens ? 'Facultatif : ASTT le confirmera à l’ouverture du dossier' : 'Choisissez d’abord importation ou exportation'}>
+                    <select value={form.typeOperation} onChange={set('typeOperation')} disabled={!form.sens} className={inputClass}>
+                      <option value="">— Je ne sais pas —</option>
+                      {(typesOperation[form.sens] ?? []).map((o) => (
+                        <option key={o} value={o}>
+                          {o}
+                        </option>
                       ))}
-                    </datalist>
+                    </select>
                   </Field>
                   <Field label={form.sens === 'export' ? 'Date d’expédition prévue' : 'Date d’arrivée prévue'}>
                     <input type="date" value={form.dateArriveePrevue} onChange={set('dateArriveePrevue')} className={inputClass} />

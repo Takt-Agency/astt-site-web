@@ -23,7 +23,7 @@ import { Alerte, inputClass } from '../components/ui'
 
 const ATOUTS = [
   { icon: faFolderOpen, titre: 'Suivi de vos dossiers', texte: 'Avancement en temps réel, de la déclaration à la livraison.' },
-  { icon: faFileInvoiceDollar, titre: 'Factures & listings', texte: 'Vos listings mensuels en PDF ou Excel, règlements et échéances.' },
+  { icon: faFileInvoiceDollar, titre: 'Factures & listings', texte: 'Vos listings par période et leurs factures en PDF ou Excel, règlements et échéances.' },
   { icon: faComments, titre: 'Demandes en ligne', texte: 'Nouveau dossier, document, question : échangez directement avec ASTT.' },
 ]
 

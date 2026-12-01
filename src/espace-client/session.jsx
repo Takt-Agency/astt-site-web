@@ -8,6 +8,8 @@ const SessionContext = createContext(null)
 export function ClientSessionProvider({ children }) {
   const [user, setUser] = useState(getStoredUser)
   const [societes, setSocietes] = useState([])
+  // Types d'opération proposés pour un nouveau dossier (liste tenue par la plateforme)
+  const [typesOperation, setTypesOperation] = useState({ import: [], export: [] })
   const [token, setToken] = useState(getToken)
 
   const rafraichir = useCallback(async () => {
@@ -15,6 +17,7 @@ export function ClientSessionProvider({ children }) {
     const data = await api.get('/moi')
     setUser(data.user)
     setSocietes(data.societes ?? [])
+    if (data.typesOperation) setTypesOperation(data.typesOperation)
     saveUser(data.user)
   }, [])
 
@@ -46,8 +49,8 @@ export function ClientSessionProvider({ children }) {
   }, [])
 
   const value = useMemo(
-    () => ({ user, societes, connecte: Boolean(token), connexion, deconnexion, rafraichir, majProfil }),
-    [user, societes, token, connexion, deconnexion, rafraichir, majProfil],
+    () => ({ user, societes, typesOperation, connecte: Boolean(token), connexion, deconnexion, rafraichir, majProfil }),
+    [user, societes, typesOperation, token, connexion, deconnexion, rafraichir, majProfil],
   )
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>
 }

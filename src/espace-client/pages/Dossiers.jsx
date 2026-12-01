@@ -13,6 +13,9 @@ const ETATS = [
   { key: '', label: 'Tous' },
   { key: 'en_cours', label: 'En cours' },
   { key: 'documents', label: 'Documents attendus' },
+  { key: 'livres_mois', label: 'Livrés ce mois' },
+  // Livrés pas encore dans un listing émis (facturation par période)
+  { key: 'au_listing', label: 'Au listing en cours' },
   { key: 'termines', label: 'Clôturés' },
 ]
 
