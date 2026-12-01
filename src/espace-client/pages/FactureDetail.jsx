@@ -28,8 +28,10 @@ export default function FactureDetail() {
   const l = data.listing
   const colonnes = data.colonnes?.length ? data.colonnes : LISTING_COLONNES
 
-  // Facture au modèle ASTT (factures par période) ; les anciens listings mensuels n'en ont pas
+  // La facture est facultative : ASTT peut la générer à partir du listing émis. Sans facture, le listing n'a ni TVA,
+  // ni timbre, ni retenue à la source (sauf anciens listings mensuels, qui reprenaient des factures de dossier).
   const facture = Boolean(l.numeroFacture)
+  const ancien = !facture && (l.totalTVA > 0 || l.totalTimbres > 0)
 
   async function fichier(format, telecharger) {
     setErreurFichier('')
@@ -45,11 +47,11 @@ export default function FactureDetail() {
     <>
       <PageHeader
         retour={{ to: '/espace-client/factures', label: 'Factures & listings' }}
-        titre={facture ? `Facture ${l.numeroFacture}` : <span className="capitalize">Listing {l.libellePeriode}</span>}
+        titre={facture ? `Facture ${l.numeroFacture}` : `Listing ${l.numero}`}
         description={
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            {facture && <span className="font-semibold text-navy/70">{cap(l.libellePeriode)}</span>}
-            <span className="font-semibold text-navy/70">{facture ? `Listing ${l.numero}` : l.numero}</span>
+            <span className="font-semibold text-navy/70">{cap(l.libellePeriode)}</span>
+            {facture && <span className="font-semibold text-navy/70">Listing {l.numero}</span>}
             {l.societe && <span>{l.societe.raisonSociale}</span>}
             <span>
               · du {dateFr(l.dateDu)} au {dateFr(l.dateAu)}
@@ -65,9 +67,9 @@ export default function FactureDetail() {
               </Button>
             )}
             <Button variant={facture ? 'secondary' : 'primary'} icon={faFilePdf} onClick={() => fichier('pdf', false)}>
-              {facture ? 'Listing PDF' : 'Voir le PDF'}
+              Listing PDF
             </Button>
-            <Button variant="secondary" icon={faDownload} onClick={() => fichier('pdf', true)} aria-label="Télécharger le PDF" />
+            <Button variant="secondary" icon={faDownload} onClick={() => fichier('pdf', true)} aria-label="Télécharger le listing (PDF)" />
             <Button variant="secondary" icon={faFileCsv} onClick={() => fichier('csv', true)}>
               Excel
             </Button>
@@ -82,18 +84,18 @@ export default function FactureDetail() {
       )}
       {l.enRetard && (
         <Alerte ton="erreur" icon={faTriangleExclamation} titre="Échéance dépassée" className="mb-5">
-          Ce listing était à régler avant le {dateFr(l.dateEcheance)}. Reste à payer : {tnd(l.reste)}.
+          {facture ? 'Cette facture était' : 'Ce listing était'} à régler avant le {dateFr(l.dateEcheance)}. Reste à payer : {tnd(l.reste)}.
         </Alerte>
       )}
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <StatCard
-          label={facture ? 'Net à payer TTC' : l.totalTVA > 0 || l.totalTimbres > 0 ? 'Total à payer' : 'Total du listing'}
+          label={facture ? 'Net à payer TTC' : ancien ? 'Total à payer' : 'Total du listing'}
           valeur={tnd(l.total, { devise: false })}
           hint={
             facture
               ? `TND · TVA ${tnd(l.totalTVA, { devise: false })} · timbre ${tnd(l.totalTimbres, { devise: false })}${l.montantRS > 0 ? ` · RS −${tnd(l.montantRS, { devise: false })}` : ''}`
-              : l.totalTVA > 0 || l.totalTimbres > 0
+              : ancien
               ? `TND · dont TVA ${tnd(l.totalTVA, { devise: false })} et timbres ${tnd(l.totalTimbres, { devise: false })}`
               : `TND · ${l.nbLignes} déclaration${l.nbLignes > 1 ? 's' : ''}`
           }
@@ -160,7 +162,7 @@ export default function FactureDetail() {
                 <td />
                 <td className="whitespace-nowrap py-3.5 pr-6 text-right tabular-nums">{tnd(l.totalLignes ?? l.total)}</td>
               </tr>
-              {(facture || l.totalTVA > 0 || l.totalTimbres > 0) && (
+              {(facture || ancien) && (
                 <>
                   <tr className="bg-slate-50 text-sm text-navy">
                     <td className="py-2 pl-6 pr-3" colSpan={colonnes.length + 4}>

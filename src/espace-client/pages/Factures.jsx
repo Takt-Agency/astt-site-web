@@ -8,7 +8,7 @@ import { useApi } from '../useApi'
 import { Alerte, Button, Card, EmptyState, ErrorBox, ListingStatut, Loading, PageHeader, Pilule, StatCard, cx, inputClass } from '../components/ui'
 
 const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s)
-/** Fichiers : la facture (modèle ASTT, factures par période), le listing détaillé (PDF) et le tableur. */
+/** Fichiers : le listing (PDF et tableur) et, quand ASTT l'a générée à partir du listing, la facture (PDF). */
 const NOMS = { 'facture.pdf': (l) => `Facture ${l.numeroFacture}.pdf`, pdf: (l) => `Listing ${l.numero}.pdf`, csv: (l) => `Listing ${l.numero}.csv` }
 
 export default function Factures() {
@@ -43,7 +43,7 @@ export default function Factures() {
     <>
       <PageHeader
         titre="Factures & listings"
-        description="Chaque facture couvre une période : assistance ASTT et débours (droits de douane, TTN, visas…), avec son listing détaillé déclaration par déclaration."
+        description="Chaque listing couvre une période, déclaration par déclaration : assistance ASTT et débours (droits de douane, TTN, visas…). Quand une facture est établie à partir du listing, elle est disponible ici."
       />
 
       {error ? (
@@ -53,12 +53,12 @@ export default function Factures() {
       ) : (
         <>
           <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-            <StatCard label="Total facturé" valeur={tnd(data.synthese.total, { devise: false })} hint={`TND · ${data.synthese.nombre} facture${data.synthese.nombre > 1 ? 's' : ''}`} icon={faFileInvoiceDollar} />
+            <StatCard label="Total émis" valeur={tnd(data.synthese.total, { devise: false })} hint={`TND · ${data.synthese.nombre} listing${data.synthese.nombre > 1 ? 's' : ''}`} icon={faFileInvoiceDollar} />
             <StatCard label="Déjà réglé" valeur={tnd(data.synthese.regle, { devise: false })} hint="TND" icon={faCircleCheck} ton="bg-emerald-50 text-emerald-700" />
             <StatCard
               label="Reste à régler"
               valeur={tnd(data.synthese.reste, { devise: false })}
-              hint={`TND · ${data.synthese.aRegler} facture${data.synthese.aRegler > 1 ? 's' : ''}`}
+              hint={`TND · ${data.synthese.aRegler} listing${data.synthese.aRegler > 1 ? 's' : ''}`}
               icon={faHourglassHalf}
               ton="bg-orange/10 text-orange"
               accent={data.synthese.reste > 0}
@@ -110,7 +110,7 @@ export default function Factures() {
 
           <Card className="mt-5 overflow-hidden">
             {data.items.length === 0 ? (
-              <EmptyState icon={faFileInvoiceDollar} titre="Aucune facture" texte="Vos factures et leurs listings apparaîtront ici dès leur émission par ASTT." />
+              <EmptyState icon={faFileInvoiceDollar} titre="Aucun listing" texte="Vos listings et leurs factures apparaîtront ici dès leur émission par ASTT." />
             ) : (
               <>
                 <div className="hidden overflow-x-auto lg:block">
@@ -120,7 +120,7 @@ export default function Factures() {
                         <th className="py-3 pl-6 pr-4">Période</th>
                         {societes.length > 1 && <th className="py-3 pr-4">Société</th>}
                         <th className="py-3 pr-4 text-right">Dossiers</th>
-                        <th className="py-3 pr-4 text-right">Net à payer</th>
+                        <th className="py-3 pr-4 text-right">Total / Net à payer</th>
                         <th className="py-3 pr-4 text-right">Reste</th>
                         <th className="py-3 pr-4">Échéance</th>
                         <th className="py-3 pr-4">Statut</th>
@@ -135,13 +135,14 @@ export default function Factures() {
                               {cap(l.libellePeriode)}
                             </Link>
                             <span className="block text-xs text-ink/50">
-                              {l.numeroFacture ? `Facture ${l.numeroFacture} · listing ${l.numero}` : l.numero} · émis le {dateFr(l.dateEmission)}
+                              {l.numeroFacture ? `Facture ${l.numeroFacture} · listing ${l.numero}` : `Listing ${l.numero}`} · émis le {dateFr(l.dateEmission)}
                             </span>
                           </td>
                           {societes.length > 1 && <td className="max-w-[180px] truncate py-3.5 pr-4 text-navy/80">{l.societe?.raisonSociale}</td>}
                           <td className="py-3.5 pr-4 text-right text-navy/80">{l.nbDossiers}</td>
                           <td className="whitespace-nowrap py-3.5 pr-4 text-right">
                             <span className="block font-semibold text-navy">{tnd(l.total)}</span>
+                            {!l.numeroFacture && !(l.totalTVA > 0 || l.totalTimbres > 0) && <span className="block text-[11px] text-ink/50">Total du listing</span>}
                             {l.numeroFacture && (
                               <span className="block text-[11px] text-ink/50">
                                 TVA {tnd(l.totalTVA, { devise: false })} · timbre {tnd(l.totalTimbres, { devise: false })}
@@ -181,7 +182,7 @@ export default function Factures() {
                         <span>
                           <span className="block font-semibold text-navy">{cap(l.libellePeriode)}</span>
                           <span className="block text-xs text-ink/50">
-                            {l.numeroFacture ?? l.numero} · échéance {dateFr(l.dateEcheance)}
+                            {l.numeroFacture ? `Facture ${l.numeroFacture}` : `Listing ${l.numero}`} · échéance {dateFr(l.dateEcheance)}
                           </span>
                         </span>
                         <span className="text-right">
