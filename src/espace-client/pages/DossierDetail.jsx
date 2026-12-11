@@ -298,7 +298,11 @@ export default function DossierDetail() {
                     <tbody>
                       {d.declarations.map((t) => (
                         <tr key={t._id} className="border-b border-slate-100 last:border-0">
-                          <td className="py-3 pl-6 pr-4 font-semibold text-navy">{t.numeroDeclaration || '—'}</td>
+                          <td className="py-3 pl-6 pr-4 font-semibold text-navy">
+                            {t.numeroDeclaration || '—'}
+                            {/* Codes NGP (nomenclature tarifaire) de la marchandise déclarée */}
+                            {t.ngp && <span className="mt-0.5 block font-mono text-xs font-normal text-ink/50">NGP {t.ngp}</span>}
+                          </td>
                           <td className="py-3 pr-4 text-navy/70">{t.typeDeclaration || '—'}</td>
                           <td className="py-3 pr-4 text-navy/70">{t.numeroTTN}</td>
                           <td className="whitespace-nowrap py-3 pr-4 text-navy/70">{dateFr(t.dateDeclaration)}</td>
